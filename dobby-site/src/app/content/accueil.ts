@@ -1,7 +1,8 @@
 import { deepFr } from '../core/fr';
 
 // Section 4 du document de contenu. Retouches de style : aucune sur les textes validés.
-// Ajouts : contenu des petites scènes des cartes « savoir-faire » (menu, linge, thermostat, accord).
+// Ajouts : contenu des petites scènes des cartes « savoir-faire » (menu, linge, thermostat, accord),
+// étape de 17 h 30 de la soirée (Dobby fait le ménage).
 export const ACCUEIL = deepFr({
   entree: {
     casque: 'Casque recommandé',
@@ -29,11 +30,18 @@ export const ACCUEIL = deepFr({
     "Arrêt physique en moins d'une seconde",
     'Traitement local de vos données',
   ],
+  // Carrousel de la soirée : une photo par heure, dans cet ordre (photos réglées dans features/accueil/soiree.ts)
   soiree: {
     titre: 'Vous rentrez. Tout est prêt.',
-    // photo d'ouverture, avant 17 h 52 : public/img/menage-*.webp
-    photo: 'Dobby essuie le buffet du salon d’une main et soulève de l’autre un vase de fleurs blanches.',
     etapes: [
+      {
+        heure: '17 h 30',
+        minutes: 17 * 60 + 30,
+        lieu: 'Au salon',
+        texte: 'Dobby nettoie et enlève les poussières.',
+        // photo : public/img/menage-*.webp
+        alt: 'Dobby essuie le buffet du salon d’une main et soulève de l’autre un vase de fleurs blanches.',
+      },
       {
         heure: '17 h 52',
         minutes: 17 * 60 + 52,
@@ -47,14 +55,16 @@ export const ACCUEIL = deepFr({
         minutes: 18 * 60 + 10,
         lieu: 'En cuisine',
         texte: 'Dobby compose le menu, commande les produits et réserve le fleuriste.',
-        liste: ['Menu pour six, sans viande pour Claire', 'Courses livrées samedi à 11 h', 'Fleuriste réservé pour 17 h'],
+        // photo : public/img/vaisselle-*.webp
+        alt: 'Dobby range la vaisselle dans une grande cuisine claire.',
       },
       {
         heure: '18 h 45',
         minutes: 18 * 60 + 45,
         lieu: 'Dans la maison',
         texte: 'Plume a mangé. Le linge est plié. La température monte à 21 °C.',
-        liste: ['Plume a mangé', 'Linge plié', 'Salon à 21 °C'],
+        // photo : public/img/linge2-*.webp
+        alt: 'Dobby plie un tee-shirt sur un grand lit, dans une chambre aux tons beiges.',
       },
       {
         heure: '19 h 30',
@@ -66,6 +76,10 @@ export const ACCUEIL = deepFr({
       },
     ],
     fin: "Vous n'avez rien demandé d'autre. Ou presque.",
+    carrousel: 'La soirée en images',
+    diapositive: 'diapositive',
+    precedent: 'Image précédente',
+    suivant: 'Image suivante',
   },
   savoirFaire: {
     titre: 'Une phrase suffit.',

@@ -1,39 +1,52 @@
 .soiree {
   position: relative;
+  /* les images de droite sortent de l'écran : coupées net, sans défilement horizontal
+     (avec « hidden », le focus sur l'aperçu ferait glisser toute la section) */
+  overflow: clip;
+  padding-block: 96px;
   background: var(--color-nuit);
 }
-.pin {
-  position: relative;
-  overflow: hidden;
-  padding-block: 96px;
+@media (min-width: 1024px) {
+  .soiree {
+    padding-block: 128px 120px;
+  }
 }
 .ciel {
   position: absolute;
   inset: 0;
   background: linear-gradient(to bottom, #0d1316, #151d20 70%);
 }
+/* le crépuscule s'efface à mesure que la soirée avance */
 .ciel::before {
   content: '';
   position: absolute;
   inset: 0;
   background: linear-gradient(to bottom, #5f747d 0%, #404e54 30%, #2b363b 62%, #151d20 100%);
   opacity: calc(1 - var(--nuit, 1));
-  transition: opacity 300ms linear;
+  transition: opacity 1200ms var(--ease-dobby);
 }
 .cadre {
   position: relative;
 }
-.titre {
-  max-width: 14ch;
+@media (max-width: 1023px) {
+  .titre {
+    max-width: 14ch;
+  }
 }
 
-/* Horloge à rouleaux */
+/* En haut de l'image : l'horloge à rouleaux, le lieu et le récit */
+.legende {
+  display: flex;
+  align-items: center;
+  gap: 12px 32px;
+  margin-top: 36px;
+}
 .horloge {
   display: flex;
+  flex: none;
   align-items: baseline;
-  margin-top: 28px;
   font-family: var(--font-display);
-  font-size: clamp(5rem, 8.5vw, 8.4rem);
+  font-size: clamp(3rem, 5vw, 4.4rem);
   line-height: 1;
   color: var(--color-givre);
   font-variant-numeric: tabular-nums;
@@ -53,171 +66,271 @@
 .bande span {
   height: 1em;
 }
+/* le « h » plus petit, de la même couleur que les chiffres (en lac, il manquait de contraste au crépuscule) */
 .sep {
   margin: 0 0.12em 0 0.08em;
   font-size: 0.42em;
-  color: var(--color-lac);
+  color: var(--color-givre);
 }
-
-/* Étapes : version empilée (mobile, mouvement réduit) */
-.etapes {
-  margin-top: 48px;
+/* deux lignes de texte réservées : l'image ne bouge pas d'une heure à l'autre */
+.recit {
   display: flex;
   flex-direction: column;
-  gap: 72px;
+  justify-content: center;
+  min-height: 4.9rem;
+  animation: recit 700ms var(--ease-dobby) both;
 }
-.repere {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 0.75rem;
-  text-align: left;
-  color: var(--color-neige);
-  cursor: default;
-}
-.heure {
-  font-family: var(--font-display);
-  font-size: 2.5rem;
-  line-height: 1;
+@keyframes recit {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
 }
 .lieu {
   font-size: 0.875rem;
   font-weight: 600;
-  color: var(--color-lac);
+  color: var(--color-givre);
 }
 .texte {
-  margin-top: 12px;
-  max-width: 34rem;
+  margin-top: 4px;
+  max-width: 36rem;
   font-size: 1.125rem;
-  color: var(--color-brume);
+  line-height: 1.5;
+  color: var(--color-neige);
 }
-.visuel {
+@media (max-width: 767px) {
+  .legende {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .recit {
+    justify-content: flex-start;
+    min-height: 4.9rem;
+  }
+  .texte {
+    font-size: 1.0625rem;
+  }
+}
+/* petits téléphones : jusqu'à trois lignes de texte */
+@media (max-width: 359px) {
+  .recit {
+    min-height: 6.5rem;
+  }
+}
+
+/* Le carrousel : l'image en cours en entier, l'aperçu de la suivante qui dépasse à droite */
+.carrousel {
+  position: relative;
+}
+.piste {
+  /* hauteur des images : la plus large tient en entier, avec au moins 160 px d'aperçu de la suivante */
+  --gap: 24px;
+  --h: min(60vh, (100vw - max(48px, (100vw - 1320px) / 2 + 48px) - 160px) / var(--rmax), 680px);
+  position: relative;
+  height: var(--h);
   margin-top: 24px;
+  touch-action: pan-y;
 }
-/* Photo d'ouverture, entre le titre et 17 h 52 */
-.ouverture {
-  margin-top: 40px;
+@media (max-width: 767px) {
+  .piste {
+    --gap: 12px;
+    --h: calc((100vw - 68px) / var(--rmax));
+  }
+}
+.diapo {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: calc(var(--h) * var(--r));
+  height: var(--h);
+  border-radius: var(--radius-bloc);
+  transform: translateX(calc(var(--h) * var(--s) + var(--gap) * var(--g)));
+  opacity: 0.72;
+  transition:
+    transform 900ms var(--ease-dobby),
+    translate 500ms var(--ease-dobby),
+    opacity 700ms var(--ease-dobby);
+}
+.diapo.active {
+  opacity: 1;
+}
+.diapo.passee {
+  opacity: 0;
 }
 .photo {
   display: block;
-  position: relative;
-  aspect-ratio: 4 / 3;
+  width: 100%;
+  height: 100%;
   border-radius: var(--radius-bloc);
-  overflow: hidden;
 }
-.fin {
-  margin-top: 72px;
-  font-family: var(--font-display);
-  font-size: clamp(2rem, 3.2vw, 2.8rem);
-  line-height: 1.15;
-  color: var(--color-neige);
-  opacity: 0;
-  transform: translateY(14px);
-  transition:
-    opacity 900ms var(--ease-dobby),
-    transform 900ms var(--ease-dobby);
-}
-.fin.visible {
-  opacity: 1;
-  transform: none;
+@media (max-width: 767px) {
+  .diapo,
+  .photo {
+    border-radius: 18px;
+  }
 }
 
-/* Liste posée sur la photo, sur un voile */
-.liste {
+/* Tout l'aperçu de l'image suivante est un bouton */
+.vers-suivante {
   position: absolute;
-  left: 16px;
-  right: 16px;
-  bottom: 64px;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  z-index: 2;
+  top: 0;
+  left: calc(var(--h) * var(--ra) + var(--gap));
+  width: 100vw;
+  height: var(--h);
+  cursor: pointer;
+  transition: left 900ms var(--ease-dobby);
 }
-.liste li {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  width: fit-content;
-  padding: 8px 14px 8px 10px;
+.vers-suivante:focus-visible {
+  outline: none;
+}
+.piste:has(.vers-suivante:focus-visible) .apercu {
+  outline: 2px solid var(--color-givre);
+  outline-offset: 4px;
+}
+.pastille {
+  position: absolute;
+  top: 50%;
+  left: 20px;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  margin-top: -26px;
   border-radius: 999px;
-  background: rgb(13 19 22 / 0.78);
+  border: 1px solid rgb(184 226 242 / 0.4);
+  background: rgb(13 19 22 / 0.62);
   backdrop-filter: blur(8px);
   color: var(--color-neige);
-  font-size: 0.9rem;
-  font-weight: 600;
+  transition:
+    transform 400ms var(--ease-dobby),
+    background-color 300ms var(--ease-dobby);
+}
+@media (hover: hover) {
+  .piste:has(.vers-suivante:hover) .apercu {
+    opacity: 1;
+    translate: -12px 0;
+  }
+  .vers-suivante:hover .pastille {
+    transform: scale(1.08);
+    background: rgb(13 19 22 / 0.82);
+  }
+}
+@media (max-width: 767px) {
+  .pastille {
+    left: 6px;
+    width: 36px;
+    height: 36px;
+    margin-top: -18px;
+  }
 }
 
-/* Version épinglée (ordinateur) : l'heure avance avec le défilement */
-@media (min-width: 1024px) {
-  .epinglee .pin {
-    height: 100svh;
-    padding-block: 0;
+/* La frise des heures, sous les images */
+.frise {
+  display: flex;
+  align-items: flex-start;
+  gap: 32px;
+  margin-top: 28px;
+}
+.heures {
+  position: relative;
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+/* le fil de la soirée, allumé jusqu'à l'heure en cours */
+.heures::before,
+.heures::after {
+  content: '';
+  position: absolute;
+  top: 17px;
+  left: 3px;
+  width: 80%;
+  height: 1px;
+  background: rgb(157 193 207 / 0.22);
+}
+.heures::after {
+  background: var(--color-givre);
+  transform-origin: left;
+  transform: scaleX(var(--avance, 0));
+  transition: transform 900ms var(--ease-dobby);
+}
+.repere {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  width: 100%;
+  min-height: 44px;
+  padding: 12px 12px 6px 0;
+  text-align: left;
+  color: var(--color-lac);
+  transition: color 400ms var(--ease-dobby);
+}
+.repere .regard {
+  font-size: 16px;
+}
+.repere:hover {
+  color: var(--color-brume);
+}
+.repere.actif {
+  color: var(--color-neige);
+}
+.heure {
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+  line-height: 1;
+}
+.lieu-frise {
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+.repere.actif .lieu-frise {
+  color: var(--color-givre);
+}
+.fleches {
+  display: flex;
+  flex: none;
+  gap: 8px;
+}
+.fleche-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 999px;
+  border: 1px solid rgb(157 193 207 / 0.3);
+  color: var(--color-neige);
+  transition: border-color 300ms var(--ease-dobby);
+}
+.fleche-btn:hover {
+  border-color: var(--color-givre);
+}
+@media (max-width: 639px) {
+  .lieu-frise,
+  .fleches {
+    display: none;
   }
-  .epinglee .cadre {
-    height: 100%;
-    display: flex;
-    align-items: center;
+  .heure {
+    font-size: 1.05rem;
   }
-  .epinglee .gauche {
-    width: 38%;
-    padding-top: 40px;
+}
+
+.fin {
+  margin-top: 56px;
+  font-family: var(--font-display);
+  font-size: clamp(1.9rem, 2.8vw, 2.6rem);
+  line-height: 1.15;
+  color: var(--color-neige);
+}
+
+/* Mouvement réduit : les images changent de place d'un coup, en fondu */
+@media (prefers-reduced-motion: reduce) {
+  .diapo {
+    transition: opacity 400ms linear;
   }
-  .epinglee .etapes {
-    margin-top: 26px;
-    gap: 6px;
-  }
-  .epinglee .repere {
-    cursor: pointer;
-    padding: 4px 0;
-  }
-  .epinglee .heure {
-    font-size: 1.6rem;
-    transition: color 400ms var(--ease-dobby);
-  }
-  .epinglee .etape:not(.active) .heure,
-  .epinglee .etape:not(.active) .lieu {
-    color: var(--color-ardoise);
-  }
-  .epinglee .texte {
-    max-height: 0;
-    margin-top: 0;
-    overflow: hidden;
-    opacity: 0;
-    font-size: 1.06rem;
-    transition:
-      max-height 600ms var(--ease-dobby),
-      opacity 600ms var(--ease-dobby),
-      margin 600ms var(--ease-dobby);
-  }
-  .epinglee .etape.active .texte {
-    max-height: 7em;
-    margin: 6px 0 14px;
-    opacity: 1;
-  }
-  .epinglee .visuel {
-    position: absolute;
-    top: 13vh;
-    bottom: 11vh;
-    right: 48px;
-    width: calc(56% - 48px);
-    margin: 0;
-    opacity: 0;
-    transform: scale(0.985);
-    transition:
-      opacity 700ms var(--ease-dobby),
-      transform 900ms var(--ease-dobby);
-    pointer-events: none;
-  }
-  .epinglee .visuel.visible {
-    opacity: 1;
-    transform: none;
-    pointer-events: auto;
-  }
-  .epinglee .photo {
-    height: 100%;
-    aspect-ratio: auto;
-  }
-  .epinglee .fin {
-    margin-top: 28px;
-    font-size: 2rem;
+  .vers-suivante {
+    transition: none;
   }
 }

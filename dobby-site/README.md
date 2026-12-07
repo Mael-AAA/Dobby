@@ -80,7 +80,7 @@ Typographies : Italiana pour les titres (chiffres en Manrope fine, car dans Ital
 | Partout | Taper « stop » au clavier arrête tout le site (comme « Dobby, stop. ») |
 | Accueil | Écran d'entrée avec son synthétisé dans le navigateur et voix de Dobby, ouverture en paupière |
 | Accueil | Balayage de lumière sur le robot, puis son regard s'allume |
-| Accueil | « Une soirée avec Dobby » : l'horloge roule de 17 h 52 à 19 h 30 au défilement, le ciel passe du crépuscule à la nuit, les pièces s'allument |
+| Accueil | « Une soirée avec Dobby » : carrousel sans fin de 17 h 30 à 19 h 30, chaque photo vue en entier ; un clic sur l'aperçu de la suivante (ou les flèches, la frise des heures, le doigt) fait avancer la soirée, l'horloge roule, le ciel passe du crépuscule à la nuit, la photo en cours s'allume |
 | Accueil | 3 200 fenêtres allumées, 19 heures sur 168, 98 regards sur 100, un « 0 » qui cligne |
 | Accueil, Sécurité, Application | Bouton d'arrêt « Essayez » : écran noir, chronomètre figé à 0,4 s, second geste pour relancer |
 | Photos | Lampe : le curseur révèle les vraies couleurs, l'interrupteur allume toute la photo |

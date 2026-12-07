@@ -1,128 +1,122 @@
-<section id="soiree" class="soiree" [class.epinglee]="pinned()" aria-labelledby="soiree-titre">
-  <div #pin class="pin">
-    <div class="ciel" aria-hidden="true" [style.--nuit]="nuit()"></div>
+<section id="soiree" class="soiree" aria-labelledby="soiree-titre">
+  <div class="ciel" aria-hidden="true" [style.--nuit]="nuit()"></div>
 
-    <div class="shell cadre">
-      <div class="gauche">
-        <h2 id="soiree-titre" class="titre">{{ t.titre }}</h2>
+  <div class="shell cadre">
+    <h2 id="soiree-titre" class="titre">{{ t.titre }}</h2>
 
-        @if (pinned()) {
-          <p class="horloge" aria-hidden="true">
-            @for (d of chiffres(); track $index; let i = $index) {
-              <span class="roue">
-                <span class="bande" [style.transform]="'translateY(' + -d + 'em)'">
-                  @for (n of digits; track n) {
-                    <span>{{ n }}</span>
-                  }
-                </span>
+    <div
+      class="carrousel"
+      role="region"
+      aria-roledescription="carrousel"
+      [attr.aria-label]="t.carrousel"
+      (keydown.arrowright)="clavier($event, 1)"
+      (keydown.arrowleft)="clavier($event, -1)"
+    >
+      <!-- en haut de l'image : son heure, son lieu, ce qui s'y passe (l'horloge roule d'une heure à l'autre) -->
+      <div class="legende" aria-live="polite">
+        <p class="horloge" aria-hidden="true">
+          @for (d of chiffres(); track $index; let i = $index) {
+            <span class="roue">
+              <span class="bande" [style.transform]="'translateY(' + -d + 'em)'">
+                @for (c of digits; track c) {
+                  <span>{{ c }}</span>
+                }
               </span>
-              @if (i === 1) {
-                <span class="sep">h</span>
-              }
+            </span>
+            @if (i === 1) {
+              <span class="sep">h</span>
             }
-          </p>
+          }
+        </p>
+        @for (e of [etape()]; track e.heure) {
+          <div class="recit">
+            <p class="lieu"><span class="sr-only">{{ e.heure }}, </span>{{ e.lieu }}</p>
+            <p class="texte">{{ e.texte }}</p>
+          </div>
+        }
+      </div>
+
+      <!-- l'image en cours, en entier ; l'aperçu de la suivante dépasse à droite de l'écran -->
+      <div
+        #piste
+        class="piste"
+        [style.--rmax]="ratioMax"
+        [style.--ra]="ratioActif()"
+        (pointerdown)="toucher($event)"
+        (pointerup)="lacher($event)"
+        (pointercancel)="annuler()"
+      >
+        @for (d of diapos(); track d.k) {
+          <div
+            class="diapo"
+            [class.active]="d.k === pos()"
+            [class.apercu]="d.k === pos() + 1"
+            [class.passee]="d.k < pos()"
+            [style.--r]="d.photo.ratio"
+            [style.--s]="d.s"
+            [style.--g]="d.g"
+            role="group"
+            [attr.aria-roledescription]="t.diapositive"
+            [attr.aria-label]="d.etape.heure + ', ' + d.etape.lieu"
+            [attr.inert]="d.k === pos() ? null : ''"
+          >
+            <app-lit-photo
+              [name]="d.photo.nom"
+              [alt]="d.etape.alt"
+              [sizes]="d.tailles"
+              [origine]="d.photo.origine"
+              [survol]="false"
+              [lit]="vu() && d.k === pos()"
+              class="photo"
+            >
+              @if (d.photo.visage; as v) {
+                <app-dobby-face [vw]="v.vw" [vh]="v.vh" [cx]="v.cx" [cy]="v.cy" [s]="v.s" [angle]="v.angle" [lit]="vu() && d.k === pos()" />
+              }
+            </app-lit-photo>
+          </div>
         }
 
-        <!-- avant 17 h 52, Dobby fait le ménage : sur ordinateur, c'est la première photo, à l'écran tant que l'horloge n'a pas démarré -->
-        <div class="visuel ouverture" [class.visible]="!pinned() || step() < 0">
-          <app-lit-photo
-            name="menage"
-            [alt]="t.photo"
-            sizes="(min-width: 1024px) 164vh, 160vw"
-            position="52% 50%"
-            origine="43% 19%"
-            [lit]="pinned() ? progress() > 0 : undefined"
-            [autoLight]="!pinned()"
-            class="photo"
-          />
-        </div>
+        <!-- tout l'aperçu est un bouton : un clic passe à l'image suivante, sans fin -->
+        <button
+          type="button"
+          class="vers-suivante"
+          (click)="suivant()"
+          [attr.aria-label]="t.suivant + ' : ' + prochaine().heure + ', ' + prochaine().lieu"
+        >
+          <span class="pastille" aria-hidden="true"><app-fleche /></span>
+        </button>
+      </div>
 
-        <ol class="etapes">
+      <!-- la frise : où en est la soirée ; un clic sur une heure y mène -->
+      <div class="frise">
+        <ol class="heures" [style.--avance]="nuit()">
           @for (e of t.etapes; track e.heure; let i = $index) {
-            <li class="etape" [class.active]="!pinned() || i === step()" [class.passee]="pinned() && i < step()">
-              <button type="button" class="repere" (click)="aller(i)" [disabled]="!pinned()" [attr.aria-current]="pinned() && i === step() ? 'step' : null">
-                <span class="regard" [class.regard-eteint]="pinned() && i !== step()" aria-hidden="true"></span>
+            <li>
+              <button
+                type="button"
+                class="repere"
+                [class.actif]="i === indice()"
+                (click)="vers(i)"
+                [attr.aria-current]="i === indice() ? 'step' : null"
+              >
+                <span class="regard" [class.regard-eteint]="i !== indice()" aria-hidden="true"></span>
                 <span class="heure">{{ e.heure }}</span>
-                <span class="lieu">{{ e.lieu }}</span>
+                <span class="lieu-frise">{{ e.lieu }}</span>
               </button>
-              <p class="texte">{{ e.texte }}</p>
-
-              <div class="visuel" [class.visible]="!pinned() || i === step()">
-                @switch (i) {
-                  @case (0) {
-                    <!-- vous êtes encore dans le train, Dobby est déjà aux fourneaux : la lumière part de son visage -->
-                    <!-- (section épinglée : la photo s'allume dès que le récit commence à défiler, après la photo d'ouverture) -->
-                    <app-lit-photo
-                      name="fourneaux"
-                      [alt]="e.alt ?? ''"
-                      sizes="(min-width: 1024px) 135vh, 135vw"
-                      position="52% 50%"
-                      origine="65% 16%"
-                      [lit]="pinned() ? recit() > 0 : undefined"
-                      [autoLight]="!pinned()"
-                      class="photo"
-                    />
-                  }
-                  @case (1) {
-                    <app-lit-photo
-                      name="vaisselle"
-                      alt="Dobby range la vaisselle dans une grande cuisine claire."
-                      sizes="(min-width: 1024px) 56vw, 100vw"
-                      position="62% 50%"
-                      [lit]="pinned() ? step() >= 1 : undefined"
-                      [autoLight]="!pinned()"
-                      class="photo"
-                    >
-                      <ul class="liste">
-                        @for (l of e.liste ?? []; track l; let k = $index) {
-                          <li [style.--k]="k">
-                            <app-coche [size]="20" [done]="!pinned() || step() >= 1" class="text-givre" />{{ l }}
-                          </li>
-                        }
-                      </ul>
-                    </app-lit-photo>
-                  }
-                  @case (2) {
-                    <app-lit-photo
-                      name="linge2"
-                      alt="Dobby plie un tee-shirt sur un grand lit, dans une chambre aux tons beiges."
-                      sizes="(min-width: 1024px) 56vw, 100vw"
-                      position="60% 50%"
-                      [lit]="pinned() ? step() >= 2 : undefined"
-                      [autoLight]="!pinned()"
-                      class="photo"
-                    >
-                      <ul class="liste">
-                        @for (l of e.liste ?? []; track l; let k = $index) {
-                          <li [style.--k]="k">
-                            <app-coche [size]="20" [done]="!pinned() || step() >= 2" class="text-givre" />{{ l }}
-                          </li>
-                        }
-                      </ul>
-                    </app-lit-photo>
-                  }
-                  @default {
-                    <!-- Dobby ouvre la porte : la photo s'allume à 19 h 30, la lumière part de son visage -->
-                    <app-lit-photo
-                      name="porte"
-                      [alt]="e.alt ?? ''"
-                      sizes="(min-width: 1024px) 120vh, 120vw"
-                      origine="67% 17%"
-                      [lit]="pinned() ? step() >= 3 : undefined"
-                      [autoLight]="!pinned()"
-                      class="photo"
-                    >
-                      <app-dobby-face [vw]="1492" [vh]="941" [cx]="909" [cy]="156" [s]="0.17" [angle]="-7" [lit]="!pinned() || step() >= 3" />
-                    </app-lit-photo>
-                  }
-                }
-              </div>
             </li>
           }
         </ol>
-
-        <p class="fin" [class.visible]="!pinned() || fin()">{{ t.fin }}</p>
+        <div class="fleches">
+          <button type="button" class="fleche-btn" (click)="precedent()" [attr.aria-label]="t.precedent">
+            <app-fleche class="rotate-180" />
+          </button>
+          <button type="button" class="fleche-btn" (click)="suivant()" [attr.aria-label]="t.suivant">
+            <app-fleche />
+          </button>
+        </div>
       </div>
     </div>
+
+    <p class="fin">{{ t.fin }}</p>
   </div>
 </section>
