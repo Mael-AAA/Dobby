@@ -93,6 +93,10 @@
 .visuel {
   margin-top: 24px;
 }
+/* Photo d'ouverture, entre le titre et 17 h 52 */
+.ouverture {
+  margin-top: 40px;
+}
 .photo {
   display: block;
   position: relative;

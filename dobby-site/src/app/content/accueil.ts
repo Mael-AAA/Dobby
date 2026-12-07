@@ -31,6 +31,8 @@ export const ACCUEIL = deepFr({
   ],
   soiree: {
     titre: 'Vous rentrez. Tout est prêt.',
+    // photo d'ouverture, avant 17 h 52 : public/img/menage-*.webp
+    photo: 'Dobby essuie le buffet du salon d’une main et soulève de l’autre un vase de fleurs blanches.',
     etapes: [
       {
         heure: '17 h 52',

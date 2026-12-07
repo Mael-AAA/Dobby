@@ -23,6 +23,20 @@
           </p>
         }
 
+        <!-- avant 17 h 52, Dobby fait le ménage : sur ordinateur, c'est la première photo, à l'écran tant que l'horloge n'a pas démarré -->
+        <div class="visuel ouverture" [class.visible]="!pinned() || step() < 0">
+          <app-lit-photo
+            name="menage"
+            [alt]="t.photo"
+            sizes="(min-width: 1024px) 164vh, 160vw"
+            position="52% 50%"
+            origine="43% 19%"
+            [lit]="pinned() ? progress() > 0 : undefined"
+            [autoLight]="!pinned()"
+            class="photo"
+          />
+        </div>
+
         <ol class="etapes">
           @for (e of t.etapes; track e.heure; let i = $index) {
             <li class="etape" [class.active]="!pinned() || i === step()" [class.passee]="pinned() && i < step()">
@@ -37,14 +51,14 @@
                 @switch (i) {
                   @case (0) {
                     <!-- vous êtes encore dans le train, Dobby est déjà aux fourneaux : la lumière part de son visage -->
-                    <!-- (section épinglée : la photo s'allume dès que le récit commence à défiler) -->
+                    <!-- (section épinglée : la photo s'allume dès que le récit commence à défiler, après la photo d'ouverture) -->
                     <app-lit-photo
                       name="fourneaux"
                       [alt]="e.alt ?? ''"
                       sizes="(min-width: 1024px) 135vh, 135vw"
                       position="52% 50%"
                       origine="65% 16%"
-                      [lit]="pinned() ? progress() > 0 : undefined"
+                      [lit]="pinned() ? recit() > 0 : undefined"
                       [autoLight]="!pinned()"
                       class="photo"
                     />

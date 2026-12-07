@@ -17,13 +17,15 @@ import { DobbyFace } from '../../ui/dobby-face';
 import { Coche } from '../../ui/icons';
 import { LitPhoto } from '../../ui/lit-photo';
 
-/** Position de chaque étape dans le défilement de la section épinglée */
+/** Début du défilement de la section épinglée réservé à la photo d'ouverture (Dobby fait le ménage) */
+const OUVERTURE = 0.11;
+/** Position de chaque étape dans le récit de 17 h 52 à 19 h 30 (0 : début du récit, 1 : fin de la section épinglée) */
 const REPERES = [0.03, 0.29, 0.55, 0.8];
 
 /**
  * « Une soirée avec Dobby » : faire défiler, c'est faire passer le temps.
- * L'horloge roule de 17 h 52 à 19 h 30, le ciel passe du crépuscule à la nuit,
- * chaque tâche accomplie allume une pièce.
+ * En ouverture, avant 17 h 52, Dobby fait le ménage. Puis l'horloge roule de 17 h 52 à 19 h 30,
+ * le ciel passe du crépuscule à la nuit, chaque tâche accomplie allume une pièce.
  */
 @Component({
   selector: 'app-soiree',
@@ -41,8 +43,15 @@ export class Soiree {
   private readonly scroll = inject(ScrollService);
   private trigger?: ScrollTrigger;
 
+  /** Avancement du récit de 17 h 52 à 19 h 30 : reste à 0 tant que la photo d'ouverture est à l'écran */
+  protected readonly recit = computed(() =>
+    Math.max(0, (this.progress() - OUVERTURE) / (1 - OUVERTURE)),
+  );
+
+  /** Étape en cours, -1 avant 17 h 52 (photo d'ouverture) */
   protected readonly step = computed(() => {
-    const p = this.progress();
+    if (this.progress() < OUVERTURE) return -1;
+    const p = this.recit();
     let s = 0;
     REPERES.forEach((r, i) => {
       if (p >= r - 0.02) s = i;
@@ -52,7 +61,7 @@ export class Soiree {
 
   /** minutes depuis minuit, interpolées entre les étapes */
   protected readonly minutes = computed(() => {
-    const p = this.progress();
+    const p = this.recit();
     const m = this.t.etapes.map((e) => e.minutes);
     if (p <= REPERES[0]) return m[0];
     for (let i = 0; i < REPERES.length - 1; i++) {
@@ -70,8 +79,8 @@ export class Soiree {
     return [Math.floor(h / 10), h % 10, Math.floor(mn / 10), mn % 10];
   });
 
-  protected readonly nuit = computed(() => Math.min(1, this.progress() / 0.85));
-  protected readonly fin = computed(() => this.progress() > 0.9);
+  protected readonly nuit = computed(() => Math.min(1, this.recit() / 0.85));
+  protected readonly fin = computed(() => this.recit() > 0.9);
   protected readonly digits = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
 
   constructor() {
@@ -85,7 +94,8 @@ export class Soiree {
         this.trigger = ScrollTrigger.create({
           trigger: el,
           start: 'top top',
-          end: '+=320%',
+          // 40 % pour la photo d'ouverture, puis 320 % pour le récit de 17 h 52 à 19 h 30
+          end: '+=360%',
           pin: true,
           onUpdate: (s) => this.progress.set(s.progress),
         });
@@ -105,7 +115,8 @@ export class Soiree {
   protected aller(i: number) {
     const st = this.trigger;
     if (!st) return;
-    const y = st.start + (st.end - st.start) * (REPERES[i] + 0.02);
+    const p = OUVERTURE + (REPERES[i] + 0.02) * (1 - OUVERTURE);
+    const y = st.start + (st.end - st.start) * p;
     this.scroll.to(y, 0);
   }
 }

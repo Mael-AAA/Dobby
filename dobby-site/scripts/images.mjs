@@ -331,6 +331,11 @@ const aspirateur = await retouch(src('Dobby aspirateur.png'), {
 });
 await save(aspirateur, 'aspirateur', [600, 1100]);
 
+// 15. Dobby fait le ménage au salon (accueil, photo d'ouverture de la soirée, avant 17 h 52)
+// Photo déjà retouchée à la main : elle passe telle quelle, en version jour et nuit.
+// Même format que la vaisselle (1842 × 854) : dans le cadre presque carré de l'accueil, elle s'affiche bien plus large que lui.
+await both(src('Dobby ménage.png'), 'menage', [900, 1842]);
+
 console.log('Images prêtes dans public/img');
 
 // Notes

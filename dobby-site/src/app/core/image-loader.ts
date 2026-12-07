@@ -25,6 +25,8 @@ export const LARGEURS: Record<string, number[]> = {
   fourneaux: [1200, 1672],
   table: [600, 1100],
   aspirateur: [600, 1100],
+  // Dobby fait le ménage au salon (photo d'ouverture de la soirée, avant 17 h 52)
+  menage: [900, 1842],
 };
 
 export function largeurs(nom: string): number[] {
